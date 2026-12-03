@@ -159,10 +159,36 @@
         .toast-msg.error { border-color: #ef4444; background: #7f1d1d; color: #fef2f2; }
 
         @media print {
-            body * { visibility: hidden; }
-            #printableInvoiceArea, #printableInvoiceArea * { visibility: visible; }
-            #printableInvoiceArea { position: absolute; left: 0; top: 0; width: 100%; display: block !important; background: white !important; color: black !important; padding: 10px; }
-            @page { size: A4 portrait; margin: 8mm; }
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            body > *:not(#printableInvoiceArea) {
+                display: none !important;
+            }
+            #printableInvoiceArea {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #111827 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                page-break-inside: auto;
+            }
+            .pdf-sheet {
+                max-width: 100% !important;
+                padding: 4mm 6mm !important;
+                box-sizing: border-box !important;
+            }
+            .pdf-block {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            @page { size: A4 portrait; margin: 10mm; }
         }
         #printableInvoiceArea { display: none; }
     </style>
@@ -601,11 +627,60 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <div id="printableInvoiceArea">
-        <div style="background:#fff; color:#111; padding:10px; font-family:Arial,sans-serif; font-size:10px;">
-            <h2>CORREIOS - CONTRATO CORPORATIVO B2B</h2>
-            <p><strong>Empresa:</strong> <span id="pdfCliEmpresa"></span> | <strong>CNPJ:</strong> <span id="pdfCliCnpj"></span> | <strong>Cidade:</strong> <span id="pdfCliCidade"></span></p>
-            <p><strong>Volume:</strong> <span id="pdfSimVolume"></span> | <strong>Gasto Atual:</strong> <span id="pdfSimGasto"></span> | <strong>Desconto:</strong> <span id="pdfSimDesconto"></span> | <strong>Economia:</strong> <span id="pdfSimEconomia"></span></p>
-            <p>Marcos Lisboa — Atendente Comercial Correios • Data: <span id="pdfDataHoje"></span></p>
+        <div class="pdf-sheet" style="background:#ffffff; color:#111827; padding:12px; font-family:Arial, sans-serif; max-width:680px; margin:0 auto; font-size:10.5px; line-height:1.35;">
+            <div class="pdf-block" style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eab308; padding-bottom:6px; margin-bottom:10px;">
+                <div>
+                    <h2 style="color:#1e3a8a; font-size:14px; margin:0; font-weight:800;">CORREIOS — CONTRATO CORPORATIVO B2B</h2>
+                    <p style="font-size:9px; color:#4b5563; margin-top:2px;">Proposta Comercial de Otimização Logística e Redução Tarifária</p>
+                </div>
+                <div style="text-align:right;">
+                    <span style="background:#fef08a; color:#854d0e; font-weight:800; padding:3px 7px; font-size:8.5px; border-radius:4px; border:1px solid #facc15;">PROPOSTA COMERCIAL</span>
+                </div>
+            </div>
+
+            <div class="pdf-block" style="margin-bottom:10px;">
+                <h3 style="font-size:10px; color:#1f2937; border-bottom:1px solid #e5e7eb; padding-bottom:2px; margin-bottom:4px; text-transform:uppercase;">1. Dados da Empresa Cliente</h3>
+                <table style="width:100%; font-size:10px; border-collapse:collapse;">
+                    <tr><td style="padding:2px 0; width:28%; color:#6b7280; font-weight:bold;">Razão Social / Empresa:</td><td id="pdfCliEmpresa" style="padding:2px 0; color:#111827; font-weight:bold;">-</td></tr>
+                    <tr><td style="padding:2px 0; color:#6b7280; font-weight:bold;">CNPJ:</td><td id="pdfCliCnpj" style="padding:2px 0; color:#111827;">-</td></tr>
+                    <tr><td style="padding:2px 0; color:#6b7280; font-weight:bold;">Localidade / Endereço:</td><td id="pdfCliCidade" style="padding:2px 0; color:#111827;">-</td></tr>
+                    <tr><td style="padding:2px 0; color:#6b7280; font-weight:bold;">Contato / Segmento:</td><td id="pdfCliContato" style="padding:2px 0; color:#111827;">-</td></tr>
+                </table>
+            </div>
+
+            <div class="pdf-block" style="margin-bottom:10px;">
+                <h3 style="font-size:10px; color:#1f2937; border-bottom:1px solid #e5e7eb; padding-bottom:2px; margin-bottom:4px; text-transform:uppercase;">2. Simulação Comparativa de Custos (Balcão x Contrato)</h3>
+                <table style="width:100%; font-size:10px; border-collapse:collapse; background:#f9fafb; border:1px solid #e5e7eb;">
+                    <tr><td style="padding:5px 7px; border-bottom:1px solid #e5e7eb;">Volume Estimado (Modalidade):</td><td id="pdfSimVolume" style="padding:5px 7px; border-bottom:1px solid #e5e7eb; font-weight:bold; text-align:right;">-</td></tr>
+                    <tr><td style="padding:5px 7px; border-bottom:1px solid #e5e7eb;">Gasto Mensal Atual (Tarifa Balcão):</td><td id="pdfSimGasto" style="padding:5px 7px; border-bottom:1px solid #e5e7eb; font-weight:bold; text-align:right; color:#dc2626;">-</td></tr>
+                    <tr><td style="padding:5px 7px; border-bottom:1px solid #e5e7eb;">Desconto Corporativo Aplicado:</td><td id="pdfSimDesconto" style="padding:5px 7px; border-bottom:1px solid #e5e7eb; font-weight:bold; text-align:right; color:#2563eb;">-</td></tr>
+                    <tr><td style="padding:5px 7px; border-bottom:1px solid #e5e7eb;">Investimento Mensal no Contrato:</td><td id="pdfSimContrato" style="padding:5px 7px; border-bottom:1px solid #e5e7eb; font-weight:bold; text-align:right; color:#111827;">-</td></tr>
+                    <tr><td style="padding:6px 7px; background:#ecfdf5; color:#065f46; font-weight:bold; border-bottom:1px solid #a7f3d0;">Economia Líquida Mensal Projetada:</td><td id="pdfSimEconomia" style="padding:6px 7px; background:#ecfdf5; color:#059669; font-weight:800; text-align:right; font-size:11px; border-bottom:1px solid #a7f3d0;">-</td></tr>
+                    <tr><td style="padding:6px 7px; background:#fefce8; color:#854d0e; font-weight:bold;">Economia Acumulada em 12 Meses (Anual):</td><td id="pdfSimEconomiaAnual" style="padding:6px 7px; background:#fefce8; color:#b45309; font-weight:800; text-align:right; font-size:11px;">-</td></tr>
+                </table>
+            </div>
+
+            <div class="pdf-block" style="margin-bottom:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; padding:7px 8px;">
+                <h3 style="font-size:9.5px; color:#1e3a8a; margin-bottom:3px; text-transform:uppercase;">3. Benefícios Inclusos no Contrato Corporativo Correios</h3>
+                <ul style="margin:0; padding-left:15px; font-size:9.5px; color:#334155; line-height:1.4;">
+                    <li>Tarifas diferenciadas para PAC, SEDEX e Correios Mini Envios em todo o território nacional;</li>
+                    <li>Faturamento mensal centralizado com prazo para pagamento e gestão via Portal Meu Correios / SIGEP;</li>
+                    <li>Prioridade operacional na postagem, logística reversa integrada e suporte comercial dedicado.</li>
+                </ul>
+            </div>
+
+            <div class="pdf-block" style="border-top:1px solid #cbd5e1; padding-top:6px; display:flex; justify-content:space-between; font-size:9px; color:#4b5563;">
+                <div>
+                    <p style="font-weight:bold; color:#111827; font-size:10px;">Marcos Lisboa</p>
+                    <p>Atendente Comercial — Contratos Corporativos Correios</p>
+                    <p>Região de Conchas / São Paulo</p>
+                </div>
+                <div style="text-align:right;">
+                    <p>Data de Emissão: <strong id="pdfDataHoje" style="color:#111827;"></strong></p>
+                    <p>Validade da Simulação: 15 dias</p>
+                    <p>Canal Corporativo B2B</p>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1348,9 +1423,65 @@
             selectedLeadId = newId; persistData(); filterLeads(); renderDetailCard(newId); editLead(newId);
         };
         window.deleteLead = function(id) { leads = leads.filter(l => l.id !== id); persistData(); filterLeads(); renderDetailCard(leads[0]?.id); };
-        window.abrirModalProposta = function(id) { const lead = leads.find(l => l.id === id); if (lead) { document.getElementById('proposalTextArea').value = `PROPOSTA CORREIOS B2B - ${lead.empresa}`; document.getElementById('proposalModal').style.display = 'flex'; } };
-        window.copiarTextoModalProposta = function() { copiarTextoSeguro(document.getElementById('proposalTextArea').value, "Copiado!"); };
-        window.baixarPropostaPDF = function() { window.print(); };
+        window.abrirModalProposta = function(id) {
+            const lead = leads.find(l => l.id === id);
+            if (!lead) return;
+            const fin = obterResumoFinanceiroLead(lead);
+            const textoProposta =
+`PROPOSTA DE CONTRATO CORPORATIVO CORREIOS - B2B
+==================================================
+Empresa: ${lead.empresa}
+CNPJ: ${lead.cnpj || 'Não informado'}
+Cidade: ${lead.cidade || 'Conchas'} - SP
+Contato: ${lead.pessoa || 'Responsável'}
+Data: ${new Date().toLocaleDateString('pt-BR')}
+
+SIMULAÇÃO LOGÍSTICA E FINANCEIRA:
+• Volume Estimado: ${lead.volume || 0} envios/mês (${lead.modalidade || 'PAC / SEDEX'})
+• Gasto Mensal Atual (Balcão): R$ ${fin.gastoAtual.toFixed(2).replace('.', ',')} / mês
+• Desconto Corporativo: ${fin.pctReal}%
+• Valor Estimado no Contrato: R$ ${fin.gastoContrato.toFixed(2).replace('.', ',')} / mês
+• Economia Líquida Mensal: R$ ${fin.econMes.toFixed(2).replace('.', ',')} / mês
+• Economia Anual Projetada: R$ ${fin.econAno.toFixed(2).replace('.', ',')} / ano
+
+Consultor Responsável:
+Marcos Lisboa — Atendente Comercial Correios (Região Conchas / SP)`;
+            const area = document.getElementById('proposalTextArea');
+            if (area) area.value = textoProposta;
+            registrarInteracaoLead(lead, `Resumo da proposta visualizado (Economia: R$ ${fin.econMes.toFixed(2).replace('.', ',')}/mês).`);
+            persistData();
+            renderDetailCard(id);
+            document.getElementById('proposalModal').style.display = 'flex';
+        };
+        window.copiarTextoModalProposta = function() { copiarTextoSeguro(document.getElementById('proposalTextArea').value, "Proposta completa copiada!"); };
+        window.baixarPropostaPDF = function(id) {
+            const lead = leads.find(l => l.id === id);
+            if (!lead) return;
+            const fin = obterResumoFinanceiroLead(lead);
+            const setTxt = (elId, val) => { const el = document.getElementById(elId); if (el) el.innerText = val; };
+            setTxt('pdfCliEmpresa', lead.empresa || '-');
+            setTxt('pdfCliCnpj', lead.cnpj || 'Não informado');
+            setTxt('pdfCliCidade', `${lead.cidade || 'Conchas'} - SP${lead.rua ? ' • ' + lead.rua : ''}`);
+            setTxt('pdfCliContato', `${lead.pessoa || 'Responsável'}${lead.segmento ? ' (' + lead.segmento + ')' : ''}`);
+            setTxt('pdfSimVolume', `${lead.volume || 0} envios / mês (${lead.modalidade || 'PAC / SEDEX'})`);
+            setTxt('pdfSimGasto', `R$ ${fin.gastoAtual.toFixed(2).replace('.', ',')} / mês`);
+            setTxt('pdfSimDesconto', `${fin.pctReal}% de redução estimada`);
+            setTxt('pdfSimContrato', `R$ ${fin.gastoContrato.toFixed(2).replace('.', ',')} / mês`);
+            setTxt('pdfSimEconomia', `R$ ${fin.econMes.toFixed(2).replace('.', ',')} / mês`);
+            setTxt('pdfSimEconomiaAnual', `R$ ${fin.econAno.toFixed(2).replace('.', ',')} / ano`);
+            setTxt('pdfDataHoje', new Date().toLocaleDateString('pt-BR'));
+
+            registrarInteracaoLead(lead, `Proposta PDF gerada/impressa (Economia: R$ ${fin.econMes.toFixed(2).replace('.', ',')}/mês).`);
+            persistData();
+            renderDetailCard(id);
+
+            const tituloAnterior = document.title;
+            document.title = `Proposta_Correios_${String(lead.empresa || 'Cliente').replace(/[^a-zA-Z0-9]/g, '_')}`;
+            setTimeout(() => {
+                window.print();
+                document.title = tituloAnterior;
+            }, 120);
+        };
         window.adicionarHistoricoLead = function(id) { const inp = document.getElementById('novoHistoricoInput_' + id); const lead = leads.find(l => l.id === id); if (inp && inp.value.trim() && lead) { registrarInteracaoLead(lead, inp.value.trim()); persistData(); renderDetailCard(id); } };
         window.exportToJSON = function() { persistData(); const blob = new Blob([JSON.stringify({ version: "6.0", ...APP_STATE }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_radar_leads_correios_${new Date().toISOString().split('T')[0]}.json`; a.click(); };
         window.triggerRestoreJSON = function() { document.getElementById('restoreJsonInput').click(); };
